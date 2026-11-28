@@ -43,7 +43,6 @@ function validateGeneratedOutline(outline: Plan[], level: Level): Plan[] {
     throw new Error(`ساختار دوره ناقص است؛ سطح انتخابی به ${fa(expected)} فصل و هر فصل به ۵ درس نیاز دارد. دوباره طراحی کنید.`);
   }
   const chapterTitles = new Set<string>();
-  const lessonTitles = new Set<string>();
   for (const chapter of outline) {
     if (!chapter || typeof chapter.title !== "string" || !chapter.title.trim() ||
         !Array.isArray(chapter.lessons) || chapter.lessons.length !== 5) {
@@ -58,11 +57,6 @@ function validateGeneratedOutline(outline: Plan[], level: Level): Plan[] {
       if (typeof lesson !== "string" || !lesson.trim()) {
         throw new Error("یکی از درس‌های دوره عنوان معتبر ندارد.");
       }
-      const key = normalize(lesson);
-      if (!key || lessonTitles.has(key)) {
-        throw new Error("عنوان درس‌های دوره تکراری است؛ ساختار را دوباره طراحی کنید.");
-      }
-      lessonTitles.add(key);
     }
   }
   return outline.map(ch => ({ title: ch.title.trim(), lessons: ch.lessons.map(x => x.trim()) }));

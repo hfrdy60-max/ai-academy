@@ -178,6 +178,7 @@ Write in clear, natural Persian. Quality comes from accurate explanation, useful
 - For technical topics, state assumptions and units, avoid inventing manufacturer specifications, and explain what evidence can and cannot prove.
 - For automotive, electrical and mechanical topics, explain safety boundaries. Never recommend bypassing safety/emissions controls or hazardous live experiments.
 - Keep this section focused on the exact lesson title. It is one part of a connected course lesson; preserve continuity with prior and upcoming lessons.
+- In Part 3, finish with a short bridge headed «ارتباط با درس بعدی», or explain how the ideas combine when this is the final lesson.
 - Return valid JSON only, with all required keys for this part. Do not wrap it in markdown.
 ${partRules[part]}`
     },

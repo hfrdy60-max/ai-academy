@@ -153,7 +153,7 @@ t("intermediate outline is exactly 50 lessons", r.status === 200 && r.json.data.
 reset(); r = await call("/api/ai/outline", { body: { course: { ...course, level: "advanced" } } });
 t("advanced outline is exactly 100 lessons", r.status === 200 && r.json.data.chapters.length === 20 && r.json.data.chapters.flatMap(ch => ch.lessons).length === 100);
 reset(); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
-t("advanced lesson passes the revised advanced quality threshold", r.status === 200 && r.json.data.explanation.length >= 1200 && r.json.data.quiz.length >= 2);
+t("advanced lesson is assembled from three valid sections", r.status === 200 && r.json.data.explanation.length >= 1200 && r.json.data.quiz.length >= 2);
 reset("shortValid"); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
 t("short but structurally complete advanced lesson is accepted without a length quota", r.status === 200 && r.json.data.explanation.length < 1200 && r.json.data.examples.length === 1 && r.json.data.exercises.length === 1 && r.json.data.quiz.length === 1);
 t("three generated sections are stitched together in order", r.json.data.explanation.indexOf("بخش اول") < r.json.data.explanation.indexOf("بخش دوم") && r.json.data.explanation.indexOf("بخش دوم") < r.json.data.explanation.indexOf("بخش سوم"));

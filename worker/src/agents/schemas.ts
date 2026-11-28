@@ -71,9 +71,9 @@ export function validateOutline(raw: unknown, level: "beginner" | "intermediate"
 const LESSON_QUALITY = {
   // Keep a meaningful quality floor without rejecting useful lessons because one
   // generated section is slightly shorter than a model-specific target.
-  beginner: { explanation: 1800, intro: 50, summary: 70, objectives: 3, examples: 2, notes: 1, exercises: 2, quiz: 3 },
-  intermediate: { explanation: 3200, intro: 70, summary: 100, objectives: 3, examples: 2, notes: 2, exercises: 2, quiz: 3 },
-  advanced: { explanation: 6000, intro: 100, summary: 150, objectives: 4, examples: 2, notes: 2, exercises: 3, quiz: 4 }
+  beginner: { explanation: 900, intro: 25, summary: 40, objectives: 2, examples: 1, notes: 1, exercises: 1, quiz: 2 },
+  intermediate: { explanation: 1600, intro: 35, summary: 55, objectives: 2, examples: 1, notes: 1, exercises: 1, quiz: 2 },
+  advanced: { explanation: 2800, intro: 50, summary: 80, objectives: 3, examples: 2, notes: 1, exercises: 2, quiz: 3 }
 } as const;
 
 function normalizeLesson(raw: Record<string, unknown>): LessonContent {

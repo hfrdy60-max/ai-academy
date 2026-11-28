@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "daily-companion-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "ALLOWED_ORIGIN": "*"
+  },
+  "ratelimits": [
+    {
+      "name": "CHAT_LIMITER",
+      "namespace_id": "6202911",
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
+    }
+  ]
+}

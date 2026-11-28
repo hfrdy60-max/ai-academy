@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Account from "./pages/Account";
 import Dashboard from "./pages/Dashboard";
+import LearningPath from "./pages/LearningPath";
 import Courses from "./pages/Courses";
 import CreateCourse from "./pages/CreateCourse";
 import CourseDetail from "./pages/CourseDetail";
@@ -15,7 +16,7 @@ import Games from "./pages/Games";
 import ComingSoon from "./pages/ComingSoon";
 import { NAV } from "./nav";
 
-const BUILT = new Set(["/", "/courses", "/create", "/teacher", "/settings", "/progress", "/exams", "/games"]);
+const BUILT = new Set(["/", "/learning-path", "/courses", "/create", "/teacher", "/settings", "/progress", "/exams", "/games"]);
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
       <Route path="/login" element={<Account />} />
       <Route element={<Layout />}>
         <Route index element={<Dashboard />} />
+        <Route path="/learning-path" element={<LearningPath />} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/courses/:courseId" element={<CourseDetail />} />
         <Route path="/courses/:courseId/lessons/:lessonId" element={<LessonPage />} />

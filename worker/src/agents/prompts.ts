@@ -92,9 +92,9 @@ SCOPE AND DEPTH:
 - Beginner means accessible, not shallow: explain terms in plain language, use small steps and concrete analogies, and still teach meaningful mechanisms and usable skills.
 - Intermediate: connect theory to practice; explain why methods work, when to choose them, how to interpret evidence, comparisons and common failure patterns.
 - Advanced: teach at professional / upper-undergraduate depth where appropriate: mechanisms, assumptions, derivations or decision logic, system interactions, design alternatives, constraints, failure modes, diagnostics, optimization, edge cases and trade-offs.
-- Beginner lessons: at least 1,800 Persian characters in explanation, normally 5-8 substantial paragraphs; include 3-5 objectives, 2 worked examples, at least 1 useful note, 2 exercises and 3 quiz questions.
-- Intermediate lessons: at least 3,200 Persian characters in explanation, normally 7-11 substantial paragraphs; include 3-5 objectives, 2 worked examples, 2 useful notes, 2-3 exercises and 3-4 quiz questions.
-- Advanced lessons: at least 6,000 Persian characters in explanation, normally 10-15 substantial paragraphs; include 4-6 objectives, 2 developed examples, at least 2 useful notes, 3 multi-step exercises and 4-5 reasoning-based quiz questions.
+- Beginner lessons: at least 900 Persian characters in explanation; include 2-4 objectives, 1 useful example, 1 note, 1 exercise and 2 quiz questions.
+- Intermediate lessons: at least 1,600 Persian characters in explanation; include 2-4 objectives, 1-2 useful examples, 1 note, 1-2 exercises and 2-3 quiz questions.
+- Advanced lessons: at least 2,800 Persian characters in explanation; include 3-5 objectives, 2 useful examples, 1-2 notes, 2 exercises and 3-4 reasoning-based quiz questions.
 - Length requirements refer to meaningful instruction, not padding. If a topic is inherently narrower, explain its full scope with relevant nuance instead of repeating content.
 - Do not waste the introduction defining the whole subject, explaining generic benefits or repeating the course description. Start with the exact question or problem this lesson solves.
 - Use clear Persian section headings inside explanation, adapted to the exact topic; do not blindly paste the same headings into every lesson.
@@ -116,15 +116,15 @@ LEARNING ACTIVITIES:
 - Do not replace teaching with long bullet lists. Develop the reasoning in connected paragraphs; use tables only when they add clarity.
 - Do not add fabricated sources or pretend to have checked current standards. Clearly flag manufacturer-specific details that require the actual service documentation.
 OUTPUT QUALITY CHECK BEFORE RETURNING:
-1. Verify that the explanation meets the character minimum for the selected level (beginner 1,800; intermediate 3,200; advanced 6,000 Persian characters).
+1. Verify that the explanation meets the practical minimum for the selected level (beginner 900; intermediate 1,600; advanced 2,800 Persian characters).
 2. Verify that the lesson title is the real focus and not a generic subject introduction.
 3. Verify that examples, exercises and quiz questions are specific to this lesson.
 4. Verify that the lesson explicitly builds from known earlier content and bridges to the next topic.
 5. Verify all JSON fields are present, valid and non-empty where required. Do not return truncated JSON.
-Target length: beginner 500-800 Persian words; intermediate 900-1300; advanced 1400-2000. These are targets, not maxima. Never compress an advanced lesson into a brief article.
+Target length: beginner 250-450 Persian words; intermediate 450-750; advanced 750-1100. These are targets, not rigid limits. Prefer a complete, clear lesson over padding or unnecessary length.
 Return ONLY one JSON object, no markdown fences, in exactly this shape:
 {"intro":"short introduction","objectives":["..."],"explanation":"step-by-step teaching; separate paragraphs with a blank line","examples":["practical example ..."],"notes":["important note ..."],"exercises":[{"question":"...","hint":"...","sampleAnswer":"..."}],"quiz":[{"question":"...","options":["a","b","c","d"],"correctIndex":0,"explanation":"why"}],"summary":"short summary"}
-Give the number of objectives, examples, notes, exercises and quiz questions required for this learner level. correctIndex is 0-3. Make sure the marked answer is really correct.` },
+Meet the reduced minimums for objectives, examples, notes, exercises and quiz questions; do not add filler just to increase counts. correctIndex is 0-3. Make sure the marked answer is really correct.` },
     { role: "user", content: `${courseBlock(c)}
 <data>
 Chapter: ${chapterTitle}

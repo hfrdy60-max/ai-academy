@@ -12,8 +12,6 @@ import { chatMessages, checkMessages, lessonPartMessages, outlineMessages } from
 import { assembleLessonParts, extractJson, validateChatReply, validateCheck, validateLessonPart, validateOutline } from "./agents/schemas";
 
 const MAX_BODY_BYTES = 128 * 1024;
-// Stay below the default model's completion-token ceiling, including repair attempts.
-const MAX_LESSON_OUTPUT_TOKENS = 15_000;
 const TASKS: readonly Task[] = ["outline", "lesson", "chat", "check"];
 const SETTINGS: Record<Task, { maxTokens: number; temperature: number }> = {
   outline: { maxTokens: 14000, temperature: 0.25 }, lesson: { maxTokens: 6500, temperature: 0.4 },
@@ -46,7 +44,7 @@ async function runTask(task: Task, body: unknown, env: Env) {
   const requestEnv: Env = task === "outline"
     ? { ...env, UPSTREAM_TIMEOUT_MS: "45000", UPSTREAM_MAX_ATTEMPTS: "1" }
     : isLessonTask
-      ? { ...env, UPSTREAM_TIMEOUT_MS: "65000", UPSTREAM_MAX_ATTEMPTS: "1" }
+      ? { ...env, UPSTREAM_TIMEOUT_MS: "50000", UPSTREAM_MAX_ATTEMPTS: "1" }
       : env;
   const provider = getProvider(requestEnv);
 

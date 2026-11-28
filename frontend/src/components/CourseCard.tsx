@@ -11,8 +11,15 @@ export default function CourseCard({ course, onDelete }: { course: Course; onDel
   const next = nextLesson(course);
   const href = next ? `/courses/${course.id}/lessons/${next.lessonId}` : `/courses/${course.id}`;
   const cta = p.total === 0 ? "مشاهده دوره" : p.done === 0 ? "شروع یادگیری" : next ? "ادامه یادگیری" : "مرور دوره";
+  const subject = course.subject.toLowerCase();
+  const cover = /خودرو|موتور|برق|مکانیک|ماشین|automotive|car|engine/.test(subject)
+    ? "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=900&q=85"
+    : /برنامه|کامپیوتر|هوش|فناوری|الکترونیک|program|computer|tech/.test(subject)
+      ? "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=85"
+      : "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85";
   return (
-    <article className="card flex flex-col gap-3">
+    <article className="card course-card flex flex-col gap-3">
+      <div className="course-cover"><img src={cover} alt="" loading="lazy" /><span>{course.subject}</span></div>
       <div className="flex items-start justify-between gap-2">
         <h2 className="text-base font-bold leading-snug">
           <Link to={`/courses/${course.id}`} className="hover:underline">{course.title}</Link>

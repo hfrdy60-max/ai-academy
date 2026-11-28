@@ -103,13 +103,14 @@ export default function Layout() {
   const moreActive = SECONDARY.some(n => n.path === pathname);
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className="app-shell min-h-dvh md:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:right-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-white"
          onClick={e => { e.preventDefault(); mainRef.current?.focus(); }}>پرش به محتوای اصلی</a>
 
-      <aside className="hidden w-64 shrink-0 border-l border-slate-200 p-4 md:block dark:border-white/10">
-        <div className="mb-6 flex items-center gap-2 px-2 text-lg font-extrabold">
-          <Icon name="cap" className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />{APP_NAME}
+      <aside className="app-sidebar hidden w-64 shrink-0 border-l p-4 md:block">
+        <div className="app-brand mb-8 flex items-center gap-3 px-2 text-base font-extrabold">
+          <span className="app-brand-mark"><Icon name="cap" className="h-5 w-5" /></span>
+          <span>{APP_NAME}<span className="mt-0.5 block text-[10px] font-medium tracking-widest text-indigo-200/70">LEARN • CREATE • GROW</span></span>
         </div>
         <nav aria-label="منوی اصلی">
           <ul className="space-y-1">
@@ -121,9 +122,9 @@ export default function Layout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/85 px-4 py-2 backdrop-blur md:justify-end dark:border-white/10 dark:bg-[#0b1020]/85">
-          <span className="flex items-center gap-2 font-extrabold md:hidden">
-            <Icon name="cap" className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />{APP_NAME}
+        <header className="app-header sticky top-0 z-10 flex min-h-[4.25rem] items-center justify-between border-b px-3 py-2.5 md:justify-end md:px-6">
+          <span className="app-brand flex items-center gap-2.5 text-sm font-extrabold md:hidden">
+            <span className="app-brand-mark"><Icon name="cap" className="h-5 w-5" /></span>{APP_NAME}
           </span>
           <div className="flex items-center gap-2">
           {account && <span className="hidden max-w-44 truncate text-xs text-slate-500 sm:inline" dir="ltr">{account.email}</span>}
@@ -136,13 +137,13 @@ export default function Layout() {
           </div>
           {syncMessage && <span className="px-3 pb-1 text-xs text-slate-500" role="status">{syncMessage}</span>}
         </header>
-        <main id="main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 p-4 pb-28 outline-none md:p-8 md:pb-8">
+        <main id="main" ref={mainRef} tabIndex={-1} className="app-main mx-auto w-full flex-1 p-4 pb-28 outline-none md:p-8 md:pb-8">
           <div key={pathname} className="page-enter"><Outlet /></div>
         </main>
       </div>
 
       <nav aria-label="منوی موبایل"
-           className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden dark:border-white/10 dark:bg-[#0b1020]">
+           className="app-mobile-nav fixed inset-x-0 bottom-0 z-20 pb-[env(safe-area-inset-bottom)] md:hidden">
         <ul className="grid grid-cols-6">
           {PRIMARY.map(n => (
             <li key={n.path}><NavLink to={n.path} end={n.path === "/"} className={tabLink}><Icon name={n.icon} />{n.short}</NavLink></li>

@@ -196,3 +196,101 @@ body {
   .card { transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease; }
   .card:hover { transform: translateY(-2px); }
 }
+
+
+/* --- Academy-wide page design system: shared polish for every route --- */
+:root {
+  --page-glow: rgba(99,91,250,.13);
+  --page-line: rgba(99,91,250,.22);
+}
+.app-main { position: relative; }
+.app-main h1 {
+  letter-spacing: -.035em;
+  line-height: 1.45;
+}
+.app-main h1:not(.dashboard-hero h1) {
+  color: #24245b;
+}
+.dark .app-main h1:not(.dashboard-hero h1) { color: #f1f0ff; }
+.app-main h1:not(.dashboard-hero h1)::selection { background: rgba(129,120,255,.25); }
+.app-main h1 + p, .app-main header > p {
+  max-width: 58rem;
+}
+.app-main .card {
+  position: relative;
+  overflow: hidden;
+}
+.app-main .card > h2,
+.app-main .card [aria-labelledby] > h2 {
+  letter-spacing: -.015em;
+}
+.app-main section.card {
+  padding: 1.15rem;
+}
+@media (min-width: 768px) {
+  .app-main section.card { padding: 1.4rem; }
+}
+.app-main .card :is(input,select,textarea) {
+  accent-color: #6558f5;
+}
+.app-main textarea.input { min-height: 6rem; line-height: 1.8; resize: vertical; }
+.app-main label { line-height: 1.8; }
+.app-main .btn { box-shadow: 0 2px 7px rgba(30,41,80,.045); }
+.app-main .btn-ghost:hover {
+  border-color: rgba(99,91,250,.38);
+  color: #5146d8;
+  background: rgba(99,91,250,.07);
+}
+.dark .app-main .btn-ghost:hover { color: #c4bfff; background: rgba(129,120,255,.12); }
+.app-main a:not(.btn):not([class*="bg-white"]) {
+  text-underline-offset: 4px;
+}
+.app-main :is(ol,ul) > li.card { list-style-position: inside; }
+.app-main fieldset label {
+  border-radius: 1rem;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.app-main fieldset label:has(input:checked) {
+  border-color: rgba(99,91,250,.62);
+  background: rgba(99,91,250,.075);
+}
+.app-main fieldset label:hover { border-color: rgba(99,91,250,.38); }
+.app-main progress {
+  border-radius: 999px;
+  overflow: hidden;
+}
+.app-main hr { border-color: var(--app-border); }
+.app-main .badge { letter-spacing: .01em; }
+.app-main [role="alert"], .app-main [role="status"] {
+  border-radius: 1rem;
+}
+.app-sidebar nav a {
+  min-height: 2.8rem;
+  border: 1px solid transparent;
+}
+.app-sidebar nav a:hover:not([aria-current="page"]) {
+  color: #fff;
+  border-color: rgba(255,255,255,.09);
+  background: rgba(255,255,255,.07);
+}
+.app-header .btn { min-height: 2.55rem; }
+.app-mobile-nav a, .app-mobile-nav button {
+  min-height: 3.7rem;
+  font-weight: 650;
+}
+.app-main .page-enter > div > header,
+.app-main .page-enter > div > .flex:first-child {
+  margin-bottom: .25rem;
+}
+@media (max-width: 767px) {
+  .app-main { padding-top: 1rem; }
+  .app-main .card { border-radius: 1.2rem; }
+  .app-main .grid { min-width: 0; }
+  .app-main :is(input,select,textarea) { font-size: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-main .card { transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+  .app-main .card:hover { border-color: rgba(99,91,250,.25); }
+  .app-main .btn { transition: transform .18s ease, filter .18s ease, background .18s ease; }
+  .app-main .btn:active { transform: translateY(1px) scale(.99); }
+}

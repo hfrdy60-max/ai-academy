@@ -8,8 +8,8 @@ import { readJsonBody } from "./security/validate";
 import { handleAccountRoute } from "./account/routes";
 import { getProvider, modelFor } from "./providers";
 import { parseChat, parseCheck, parseLesson, parseOutline } from "./agents/requests";
-import { chatMessages, checkMessages, lessonMessages, outlineMessages } from "./agents/prompts";
-import { extractJson, lessonQualityIssues, validateChatReply, validateCheck, validateLesson, validateOutline } from "./agents/schemas";
+import { chatMessages, checkMessages, lessonPartMessages, outlineMessages } from "./agents/prompts";
+import { assembleLessonParts, extractJson, validateChatReply, validateCheck, validateLessonPart, validateOutline } from "./agents/schemas";
 
 const MAX_BODY_BYTES = 128 * 1024;
 // Stay below the default model's completion-token ceiling, including repair attempts.
@@ -49,17 +49,69 @@ async function runTask(task: Task, body: unknown, env: Env) {
       ? { ...env, UPSTREAM_TIMEOUT_MS: "65000", UPSTREAM_MAX_ATTEMPTS: "1" }
       : env;
   const provider = getProvider(requestEnv);
-  const s = task === "lesson"
-    ? (() => {
-        const bodyObj = body && typeof body === "object" ? body as Record<string, unknown> : {};
-        const courseObj = bodyObj.course && typeof bodyObj.course === "object" ? bodyObj.course as Record<string, unknown> : {};
-        const courseLevel = courseObj.level;
-        return { maxTokens: courseLevel === "advanced" ? MAX_LESSON_OUTPUT_TOKENS : courseLevel === "intermediate" ? 13000 : 9000, temperature: SETTINGS.lesson.temperature };
-      })()
-    : SETTINGS[task];
+
+  // Build lessons in three smaller completions so no single response has to
+  // carry the entire lesson, JSON structure, examples and activities.
+  if (task === "lesson") {
+    const lesson = parseLesson(body);
+    const partBudget = lesson.course.level === "advanced" ? 4200
+      : lesson.course.level === "intermediate" ? 3200 : 2200;
+    const parts: unknown[] = [];
+    const previousParts: string[] = [];
+    let lastModel = model;
+    let lastFinishReason: string | null = null;
+    const usage = { prompt: 0, completion: 0, total: 0 };
+    let hasUsage = false;
+
+    for (const part of [1, 2, 3] as const) {
+      const messages = lessonPartMessages(
+        lesson.course, lesson.chapterTitle, lesson.lessonTitle, lesson.instruction,
+        lesson.progression, part, previousParts
+      );
+      let accepted: Record<string, unknown> | null = null;
+      let lastDraft = "";
+      for (let attempt = 0; attempt < 2 && !accepted; attempt++) {
+        const requestMessages = attempt === 0 ? messages : [
+          ...messages,
+          { role: "assistant" as const, content: lastDraft.slice(0, 14000) },
+          { role: "user" as const, content: `این بخش کامل یا JSON معتبر نبود. فقط بخش شماره ${part} را دوباره بنویس. همه کلیدهای الزامی همین بخش را برگردان، توضیح را روشن و کامل کن و از تکرار بخش‌های قبلی خودداری کن. پاسخ فقط JSON معتبر باشد.` }
+        ];
+        const maxTokens = attempt === 0 ? partBudget : Math.min(5200, Math.round(partBudget * 1.2));
+        const result = await provider.complete({
+          model, messages: requestMessages, maxTokens,
+          temperature: attempt === 0 ? 0.35 : 0.2
+        });
+        lastDraft = result.text;
+        lastModel = result.model || lastModel;
+        lastFinishReason = result.finishReason ?? null;
+        if (result.usage) {
+          usage.prompt += result.usage.prompt;
+          usage.completion += result.usage.completion;
+          usage.total += result.usage.total;
+          hasUsage = true;
+        }
+        try {
+          if (result.finishReason === "length") throw new Error("truncated");
+          accepted = validateLessonPart(extractJson(result.text), part);
+        } catch {
+          if (attempt === 1) throw new HttpError(502, result.finishReason === "length" ? "ai_output_truncated" : "ai_bad_output");
+        }
+      }
+      if (!accepted) throw new HttpError(502, "ai_bad_output");
+      parts.push(accepted);
+      const explanation = typeof accepted.explanation === "string" ? accepted.explanation : "";
+      previousParts.push(explanation.slice(0, 2400));
+    }
+
+    return {
+      data: assembleLessonParts(parts, lesson.course.level),
+      meta: { model: lastModel, finishReason: lastFinishReason, usage: hasUsage ? usage : null }
+    };
+  }
+
+  const s = SETTINGS[task];
   let messages;
   let finish: (t: string) => unknown;
-  let lessonRepairHint: (draft: string) => string = () => "خروجی قبلی ناقص بود؛ همه فیلدهای لازم را کامل کن.";
   if (task === "outline") {
     const { course, range, previousChapters } = outlineRequest!;
     const total = course.level === "advanced" ? 20 : course.level === "intermediate" ? 10 : 5;
@@ -67,21 +119,7 @@ async function runTask(task: Task, body: unknown, env: Env) {
     messages = outlineMessages(course, batch, previousChapters);
     finish = t => validateOutline(extractJson(t), course.level, batch.count, previousChapters);
   }
-  else if (task === "lesson") {
-    const r = parseLesson(body);
-    messages = lessonMessages(r.course, r.chapterTitle, r.lessonTitle, r.instruction, r.progression);
-    finish = t => validateLesson(extractJson(t), r.course.level);
-    lessonRepairHint = draft => {
-      try {
-        const issues = lessonQualityIssues(extractJson(draft), r.course.level);
-        return issues.length
-          ? `کمبودهای مشخص خروجی قبلی: ${issues.join("؛ ")}. فقط این کمبودها را برطرف کن و بخش‌های درست را حفظ کن.`
-          : "قالب خروجی یا JSON معتبر نبود؛ یک شیء JSON کامل و معتبر بساز.";
-      } catch {
-        return "خروجی قبلی JSON معتبر نبود؛ یک شیء JSON کامل و معتبر بساز.";
-      }
-    };
-  } else if (task === "check") {
+  else if (task === "check") {
     const r = parseCheck(body);
     messages = checkMessages(r.level, r.lessonTitle, r.question, r.learnerAnswer, r.sampleAnswer); finish = t => validateCheck(extractJson(t));
   } else {
@@ -122,34 +160,6 @@ async function runTask(task: Task, body: unknown, env: Env) {
   }
 
   res = await provider.complete({ model, messages, maxTokens: s.maxTokens, temperature: s.temperature });
-  if (task === "lesson") {
-    try {
-      if (res.finishReason === "length") throw new Error("truncated");
-      return { data: finish(res.text), meta: { model: res.model, finishReason: res.finishReason ?? null, usage: res.usage ?? null } };
-    } catch {
-      // Some models return a useful but undersized first draft. Repair the exact
-      // missing fields, then allow one final expanded repair before rejecting it.
-      let draft = res;
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const repairMessages = [
-          ...messages,
-          { role: "assistant" as const, content: draft.text.slice(0, 26000) },
-          { role: "user" as const, content: `خروجی قبلی این ایرادها را داشت: ${lessonRepairHint(draft.text)} متن درس را دقیقاً برای همین عنوان اصلاح کن. بخش‌های درست را حفظ کن، فقط کمبودها را با آموزش واقعی و مرتبط کامل کن، همه فیلدهای JSON را نگه دار و فقط JSON معتبر برگردان.` }
-        ];
-        const repairMaxTokens = attempt === 0 ? s.maxTokens : Math.min(MAX_LESSON_OUTPUT_TOKENS, Math.round(s.maxTokens * 1.25));
-        draft = await provider.complete({ model, messages: repairMessages, maxTokens: repairMaxTokens, temperature: 0.2 });
-        try {
-          if (draft.finishReason === "length") throw new HttpError(502, "ai_output_truncated");
-          return { data: finish(draft.text), meta: { model: draft.model, finishReason: draft.finishReason ?? null, usage: draft.usage ?? null } };
-        } catch (error) {
-          if (attempt === 1) {
-            if (error instanceof HttpError) throw error;
-            throw new HttpError(502, "ai_bad_output");
-          }
-        }
-      }
-    }
-  }
   return { data: finish(res.text), meta: { model: res.model, finishReason: res.finishReason ?? null, usage: res.usage ?? null } };
 }
 

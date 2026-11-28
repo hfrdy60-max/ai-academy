@@ -58,6 +58,24 @@ export default function Dashboard() {
         </div>
       </section>
 
+      <section className="feature-gallery grid gap-3 sm:grid-cols-3" aria-label="بخش‌های آکادمی">
+        <Link to="/courses" className="feature-tile">
+          <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85" alt="فضای مطالعه و یادگیری دیجیتال" loading="lazy" />
+          <span className="feature-shade" />
+          <span className="feature-copy"><strong>کتابخانه یادگیری</strong><small>دوره‌ها و مسیرهای آموزشی</small></span>
+        </Link>
+        <Link to="/teacher" className="feature-tile">
+          <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=85" alt="یادگیری گروهی و گفتگو" loading="lazy" />
+          <span className="feature-shade" />
+          <span className="feature-copy"><strong>معلم هوشمند</strong><small>پرسش و پاسخ و تمرین</small></span>
+        </Link>
+        <Link to="/create" className="feature-tile">
+          <img src="https://images.unsplash.com/photo-1513258496099-48168024aec0?auto=format&fit=crop&w=900&q=85" alt="یادداشت‌برداری و برنامه‌ریزی" loading="lazy" />
+          <span className="feature-shade" />
+          <span className="feature-copy"><strong>دوره‌ساز هوشمند</strong><small>ساخت مسیر مخصوص خودت</small></span>
+        </Link>
+      </section>
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
         <div className="col-span-2 md:col-span-1">
           <Stat icon="book" title="ادامه یادگیری">

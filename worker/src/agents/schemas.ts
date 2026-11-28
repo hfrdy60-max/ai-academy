@@ -45,6 +45,8 @@ export function validateOutline(raw: unknown, level: "beginner" | "intermediate"
     .replace(/[\u200c\u200d\s\u0640]/g, "")
     .replace(/[\p{P}\p{S}]/gu, "");
   const chapterTitles = new Set<string>(previousChapters.map(chapter => normalizeTitle(chapter.title)));
+  // Lesson titles must remain unique across the whole curriculum, including earlier batches.
+  const lessonTitles = new Set<string>(previousChapters.flatMap(chapter => chapter.lessons).map(normalizeTitle));
   const chapters = raw.chapters.map(c => {
     if (!isObj(c)) throw new HttpError(502, "ai_outline_incomplete");
     const title = text(c.title, 150);
@@ -55,6 +57,11 @@ export function validateOutline(raw: unknown, level: "beginner" | "intermediate"
     const chapterKey = normalizeTitle(title);
     if (!chapterKey || chapterTitles.has(chapterKey)) throw new HttpError(502, "ai_outline_incomplete");
     chapterTitles.add(chapterKey);
+    for (const lesson of lessons) {
+      const lessonKey = normalizeTitle(lesson);
+      if (!lessonKey || lessonTitles.has(lessonKey)) throw new HttpError(502, "ai_outline_incomplete");
+      lessonTitles.add(lessonKey);
+    }
     return { title, lessons };
   });
   const totalLessons = chapters.reduce((sum, chapter) => sum + chapter.lessons.length, 0);

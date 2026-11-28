@@ -130,6 +130,7 @@ export default function Dashboard() {
           <Link to="/exams" className="btn btn-ghost justify-center">شرکت در آزمون</Link>
           <Link to="/games" className="btn btn-ghost justify-center">بازی آموزشی</Link>
           <Link to="/progress" className="btn btn-ghost col-span-2 justify-center sm:col-span-1">مشاهده پیشرفت</Link>
+          <Link to="/learning-path" className="btn btn-ghost col-span-2 justify-center sm:col-span-3"><Icon name="target" className="h-4 w-4" />مشاهده مسیر یادگیری هوشمند</Link>
         </div>
       </section>
     </div>

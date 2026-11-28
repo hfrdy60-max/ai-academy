@@ -46,7 +46,7 @@ const upstream = http.createServer((req, res) => {
     let content;
     if (mode === "garbage") content = "این یک متن آزاد است و JSON نیست";
     else if (mode === "emptylesson") content = JSON.stringify({ intro: "x", objectives: [], explanation: "" });
-    else if (mode === "shortTwiceThenValid" && sys.includes("lesson author") && calls <= 2) content = JSON.stringify({ intro: "x", objectives: [], explanation: "" });
+    else if (mode === "shortOnceThenValid" && sys.includes("lesson author") && calls === 1) content = JSON.stringify({ intro: "x", objectives: [], explanation: "" });
     else if (sys.includes("curriculum architect")) {
       const level = /Level: (beginner|intermediate|advanced)/.exec(body.messages?.[1]?.content ?? "")?.[1] ?? "beginner";
       const outline = makeOutline(level);
@@ -123,7 +123,9 @@ t("upstream got Bearer key; key NOT in response", seen[0].auth === "Bearer sk-te
 t("model comes from config", seen[0].body.model === "openai/gpt-4o-mini");
 r = await call("/api/ai/outline", { body: { course }, env: { MODEL_OUTLINE: "vendor/special" } }); t("per-task model override works", seen.at(-1).body.model === "vendor/special");
 reset(); r = await call("/api/ai/lesson", { body: { course, chapterTitle: "مقدمه", lessonTitle: "آشنایی", instruction: "ساده‌تر", progression: { position: 4, total: 25, previousLessons: [{ title: "درس قبلی", summary: "تعریف و سازوکار پایه را پوشش داده‌ایم." }], nextLessons: ["درس بعدی"] } } });
-t("lesson OK and passes level-quality checks", r.status === 200 && r.json.data.objectives.length === 4 && r.json.data.explanation.length >= 2500);
+t("lesson OK and is assembled from three generated sections", r.status === 200 && calls === 3 && r.json.data.objectives.length === 4 && r.json.data.explanation.length >= 2500);
+t("lesson sections use separate prompts and later sections receive earlier content", seen[0].body.messages[0].content.includes("PART 1") && seen[1].body.messages[0].content.includes("PART 2") && seen[2].body.messages[0].content.includes("PART 3") && seen[1].body.messages[1].content.includes("Earlier lesson sections already written"));
+t("token usage from the three sections is combined", r.json.meta.usage?.total === 45);
 t("progression context reaches the prompt", seen[0].body.messages[1].content.includes("تعریف و سازوکار پایه") && seen[0].body.messages[1].content.includes("درس بعدی"));
 t("quiz structure is retained and fully gradable", r.json.data.quiz.length === 5 && r.json.data.quiz.every(q => q.options.length === 4));
 const sys = seen[0].body.messages[0].content;
@@ -136,8 +138,8 @@ reset(); r = await call("/api/ai/outline", { body: { course: { ...course, level:
 t("advanced outline is exactly 100 lessons", r.status === 200 && r.json.data.chapters.length === 20 && r.json.data.chapters.flatMap(ch => ch.lessons).length === 100);
 reset(); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
 t("advanced lesson passes the revised advanced quality threshold", r.status === 200 && r.json.data.explanation.length >= 1200 && r.json.data.quiz.length >= 2);
-reset("shortTwiceThenValid"); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
-t("advanced lesson initial and both repair calls stay under the supported output-token ceiling", r.status === 200 && calls === 3 && seen.length === 3 && seen.every(item => item.body.max_tokens <= 15000) && seen.every(item => item.body.max_tokens === 15000));
+reset("shortOnceThenValid"); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
+t("advanced lesson retries only the incomplete section and keeps each output bounded", r.status === 200 && calls === 4 && seen.length === 4 && seen.every(item => item.body.max_tokens <= 5200) && seen.some(item => item.body.max_tokens === 5040));
 reset(); r = await call("/api/ai/check", { body: { lessonTitle: "آشنایی", level: "beginner", question: "چرا؟", learnerAnswer: "چون" } });
 t("check OK", r.status === 200 && r.json.data.verdict === "partial");
 reset(); r = await call("/api/ai/chat", { body: { level: "beginner", context: { courseTitle: "دوره", lessonTitle: "درس" }, messages: [{ role: "user", content: "سلام" }, { role: "assistant", content: "سلام!" }, { role: "user", content: "متوجه نشدم" }] } });

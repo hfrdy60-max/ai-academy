@@ -358,3 +358,35 @@ body {
   .dashboard-hero { min-height: 21rem; background-position: 56% center; }
   .feature-tile { min-height: 8.5rem; }
 }
+
+.course-card { padding: .7rem; }
+.course-cover {
+  position: relative;
+  height: 8.25rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: linear-gradient(120deg,#28245e,#6558f5);
+}
+.course-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,rgba(12,16,40,.72),transparent 80%);
+}
+.course-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s ease;
+}
+.course-card:hover .course-cover img { transform: scale(1.045); }
+.course-cover span {
+  position: absolute;
+  z-index: 1;
+  right: .85rem;
+  bottom: .7rem;
+  color: white;
+  font-size: .78rem;
+  font-weight: 800;
+  text-shadow: 0 1px 5px rgba(0,0,0,.5);
+}

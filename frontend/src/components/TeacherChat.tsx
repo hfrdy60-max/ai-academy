@@ -13,6 +13,15 @@ const COURSE_DRAFT_KEY = "ai-academy-course-draft";
 
 interface Props { threadKey: string; level: Level; context: TeacherContext; suggestions?: string[] }
 
+type SpeechResultEvent = { results: ArrayLike<ArrayLike<{ transcript: string }>> };
+type SpeechRecognitionLike = {
+  lang: string; interimResults: boolean; maxAlternatives: number;
+  onresult: ((event: SpeechResultEvent) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void; stop: () => void;
+};
+
 const aiMsg = (e: unknown) => (e instanceof AiError ? e.message : errMsg(e));
 
 /** Persistent conversation with the AI teacher. History is saved in IndexedDB per thread. */
@@ -23,6 +32,9 @@ export default function TeacherChat({ threadKey, level, context, suggestions = [
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const recognition = useRef<SpeechRecognitionLike | null>(null);
   const active = useRef(threadKey);
   const endRef = useRef<HTMLDivElement>(null);
 
@@ -35,6 +47,55 @@ export default function TeacherChat({ threadKey, level, context, suggestions = [
   useEffect(() => { endRef.current?.scrollIntoView?.({ block: "nearest" }); }, [thread?.messages.length, busy]);
 
   const last = thread?.messages[thread.messages.length - 1];
+  const lastTeacherReply = [...(thread?.messages ?? [])].reverse().find(message => message.role === "assistant");
+
+  function toggleVoiceInput() {
+    setVoiceError(null);
+    if (listening) { recognition.current?.stop(); return; }
+    const voiceWindow = window as Window & {
+      SpeechRecognition?: new () => SpeechRecognitionLike;
+      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
+    };
+    const SpeechRecognition = voiceWindow.SpeechRecognition ?? voiceWindow.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceError("مرورگر شما تبدیل گفتار به متن را پشتیبانی نمی‌کند. می‌توانید از تایپ صوتی صفحه‌کلید گوشی استفاده کنید.");
+      return;
+    }
+    try {
+      const instance = new SpeechRecognition();
+      instance.lang = "fa-IR";
+      instance.interimResults = false;
+      instance.maxAlternatives = 1;
+      instance.onresult = event => {
+        const transcript = event.results[0]?.[0]?.transcript?.trim();
+        if (transcript) setText(current => [current.trim(), transcript].filter(Boolean).join(" "));
+      };
+      instance.onerror = event => setVoiceError(event.error === "not-allowed"
+        ? "اجازه میکروفون داده نشد. دسترسی میکروفون مرورگر را بررسی کنید."
+        : "تشخیص صدا انجام نشد؛ دوباره تلاش کنید.");
+      instance.onend = () => setListening(false);
+      recognition.current = instance;
+      setListening(true);
+      instance.start();
+    } catch {
+      setListening(false);
+      setVoiceError("شروع ضبط صدا ممکن نشد؛ دوباره تلاش کنید.");
+    }
+  }
+
+  function speakTeacherReply() {
+    if (!lastTeacherReply || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(lastTeacherReply.content);
+    utterance.lang = "fa-IR";
+    utterance.rate = 0.94;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  useEffect(() => () => {
+    recognition.current?.stop();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }, []);
 
   async function ask(raw: string) {
     const msg = raw.trim();
@@ -122,6 +183,17 @@ export default function TeacherChat({ threadKey, level, context, suggestions = [
           ))}
         </div>
       )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={listening ? "btn btn-primary" : "btn btn-ghost"} onClick={toggleVoiceInput} disabled={busy} aria-pressed={listening}>
+          <Icon name="chat" className="h-4 w-4" />{listening ? "پایان ضبط" : "گفتن سؤال با صدا"}
+        </button>
+        {lastTeacherReply && <button type="button" className="btn btn-ghost" onClick={speakTeacherReply}>
+          <Icon name="play" className="h-4 w-4" />پخش صوتی پاسخ معلم
+        </button>}
+      </div>
+      {listening && <p className="text-sm text-indigo-600 dark:text-indigo-300" role="status">در حال شنیدن… پس از پایان صحبت، متن برای بازبینی در کادر پیام قرار می‌گیرد.</p>}
+      {voiceError && <p role="alert" className="text-xs text-amber-700 dark:text-amber-300">{voiceError}</p>}
 
       <form onSubmit={e => { e.preventDefault(); void ask(text); }} className="flex items-end gap-2">
         <div className="flex-1">

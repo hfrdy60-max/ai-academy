@@ -10,6 +10,34 @@ function Paragraphs({ text }: { text: string }) {
   return <>{text.split(/\n\s*\n/).filter(p => p.trim()).map((p, i) => <p key={i} className="whitespace-pre-line leading-8">{p}</p>)}</>;
 }
 
+function InteractiveConceptMap({ objectives, examples, notes }: { objectives: string[]; examples: string[]; notes: string[] }) {
+  const [active, setActive] = useState(0);
+  if (objectives.length === 0) return null;
+  const detail = examples[active] ?? notes[active] ?? "این هدف را در متن آموزش دنبال کنید و پس از مطالعه، آن را با زبان خودتان توضیح دهید.";
+  return (
+    <section className="concept-map space-y-3" aria-label="نقشه تعاملی مفاهیم درس">
+      <div>
+        <h2 className="text-lg font-extrabold">نقشه تعاملی مفاهیم</h2>
+        <p className="muted mt-1 text-xs">هر مرحله را انتخاب کنید تا نکته و مثال مرتبط را ببینید.</p>
+      </div>
+      <div className="concept-map-track">
+        {objectives.slice(0, 6).map((objective, index) => (
+          <button key={index} type="button" className={active === index ? "concept-node is-active" : "concept-node"}
+            aria-pressed={active === index} onClick={() => setActive(index)}>
+            <span className="concept-node-number">{fa(index + 1)}</span>
+            <span>{objective}</span>
+          </button>
+        ))}
+      </div>
+      <div className="concept-detail" aria-live="polite">
+        <p className="text-xs font-bold text-indigo-600 dark:text-indigo-300">مرحله {fa(active + 1)} از {fa(objectives.length)}</p>
+        <h3 className="mt-1 font-extrabold">{objectives[active]}</h3>
+        <p className="mt-2 whitespace-pre-line text-sm leading-7">{detail}</p>
+      </div>
+    </section>
+  );
+}
+
 const VERDICT = {
   correct: { label: "درست", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-200" },
   partial: { label: "تا حدی درست", cls: "bg-amber-100 text-amber-800 dark:bg-amber-400/20 dark:text-amber-200" },
@@ -99,6 +127,7 @@ export default function LessonContentView({ content, lessonTitle, level }: { con
       {content.objectives.length > 0 && (
         <section><H>اهداف آموزشی</H><ul className="list-disc space-y-1 ps-6 leading-8">{content.objectives.map((o, i) => <li key={i}>{o}</li>)}</ul></section>
       )}
+      <InteractiveConceptMap objectives={content.objectives} examples={content.examples} notes={content.notes} />
       <section><H>آموزش</H><div className="space-y-3"><Paragraphs text={content.explanation} /></div></section>
       {content.examples.length > 0 && (
         <section><H>مثال‌های کاربردی</H><ol className="space-y-3">{content.examples.map((e, i) => <li key={i} className="rounded-xl bg-indigo-50 p-3 dark:bg-indigo-400/10"><Paragraphs text={e} /></li>)}</ol></section>

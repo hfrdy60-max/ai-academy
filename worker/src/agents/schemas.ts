@@ -62,14 +62,6 @@ export function validateOutline(raw: unknown, level: "beginner" | "intermediate"
   return { chapters };
 }
 
-const LESSON_QUALITY = {
-  // Keep a meaningful quality floor without rejecting useful lessons because one
-  // generated section is slightly shorter than a model-specific target.
-  beginner: { explanation: 900, intro: 25, summary: 40, objectives: 2, examples: 1, notes: 1, exercises: 1, quiz: 2 },
-  intermediate: { explanation: 1600, intro: 35, summary: 55, objectives: 2, examples: 1, notes: 1, exercises: 1, quiz: 2 },
-  advanced: { explanation: 1200, intro: 25, summary: 40, objectives: 2, examples: 1, notes: 1, exercises: 1, quiz: 2 }
-} as const;
-
 function normalizeLesson(raw: Record<string, unknown>): LessonContent {
   const exercises = (Array.isArray(raw.exercises) ? raw.exercises : []).slice(0, 6).map(e => isObj(e)
     ? { question: text(e.question, 1600), hint: text(e.hint, 1000), sampleAnswer: text(e.sampleAnswer, 5000) } : null)
@@ -86,26 +78,6 @@ function normalizeLesson(raw: Record<string, unknown>): LessonContent {
     intro: text(raw.intro, 5000), objectives: list(raw.objectives, 8, 500), explanation: text(raw.explanation, 50000),
     examples: list(raw.examples, 6, 3500), notes: list(raw.notes, 8, 1200), exercises, quiz, summary: text(raw.summary, 3000)
   };
-}
-
-function qualityIssuesForLesson(lesson: LessonContent, level: "beginner" | "intermediate" | "advanced"): string[] {
-  const q = LESSON_QUALITY[level];
-  const issues: string[] = [];
-  if (lesson.explanation.length < q.explanation) issues.push(`توضیح اصلی ${lesson.explanation.length} حرف است و حداقل ${q.explanation} حرف لازم دارد`);
-  if (lesson.intro.length < q.intro) issues.push("مقدمه کوتاه یا خالی است");
-  if (lesson.summary.length < q.summary) issues.push("جمع‌بندی کوتاه یا خالی است");
-  if (lesson.objectives.length < q.objectives) issues.push(`تعداد هدف‌ها ${lesson.objectives.length} است؛ حداقل ${q.objectives} هدف لازم است`);
-  if (lesson.examples.length < q.examples) issues.push(`تعداد مثال‌ها ${lesson.examples.length} است؛ حداقل ${q.examples} مثال لازم است`);
-  if (lesson.notes.length < q.notes) issues.push(`تعداد نکته‌ها ${lesson.notes.length} است؛ حداقل ${q.notes} نکته لازم است`);
-  if (lesson.exercises.length < q.exercises) issues.push(`تعداد تمرین‌ها ${lesson.exercises.length} است؛ حداقل ${q.exercises} تمرین لازم است`);
-  if (lesson.quiz.length < q.quiz) issues.push(`تعداد پرسش‌های آزمون ${lesson.quiz.length} است؛ حداقل ${q.quiz} پرسش لازم است`);
-  return issues;
-}
-
-/** Describes the exact missing quality elements so a repair request can target them. */
-export function lessonQualityIssues(raw: unknown, level: "beginner" | "intermediate" | "advanced" = "beginner"): string[] {
-  if (!isObj(raw)) return ["خروجی باید یک شیء JSON معتبر باشد"];
-  return qualityIssuesForLesson(normalizeLesson(raw), level);
 }
 
 export function validateLesson(raw: unknown, _level: "beginner" | "intermediate" | "advanced" = "beginner"): LessonContent {

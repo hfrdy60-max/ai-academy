@@ -135,6 +135,56 @@ ${pathContext}` }
   ];
 }
 
+export type LessonPartNumber = 1 | 2 | 3;
+
+export function lessonPartMessages(
+  c: CourseCtx,
+  chapterTitle: string,
+  lessonTitle: string,
+  instruction: string,
+  progression: LessonProgression | undefined,
+  part: LessonPartNumber,
+  previousParts: string[] = []
+): ChatMsg[] {
+  const context = lessonMessages(c, chapterTitle, lessonTitle, instruction, progression)[1].content;
+  const partRules: Record<LessonPartNumber, string> = {
+    1: `PART 1 — FOUNDATIONS AND MECHANISM.
+Teach the exact topic from its starting point: define only the terms needed, explain the main mechanism and causal relationships, and establish the key mental model. Start directly with the lesson topic, not a generic introduction.
+Return exactly this JSON shape: {"intro":"...","objectives":["..."],"explanation":"..."}.
+Include a useful introduction, 2-4 concrete learning objectives, and several connected teaching paragraphs. Use a simple analogy only when it genuinely clarifies the mechanism.`,
+    2: `PART 2 — APPLICATIONS AND WORKED EXAMPLES.
+Continue naturally from Part 1. Do not repeat its definitions or opening explanation. Move into practical consequences, how the concept is applied, relevant comparisons, and a worked example with reasoning. State assumptions and distinguish illustrative values from real specifications.
+Return exactly this JSON shape: {"explanation":"...","examples":["..."],"notes":["..."]}.
+Include at least one substantial example tied to this lesson and useful notes. The explanation must add new teaching, not paraphrase Part 1.`,
+    3: `PART 3 — ANALYSIS, PRACTICE AND SYNTHESIS.
+Continue from Parts 1 and 2. Add the next layer: interpretation, common mistakes, limitations, diagnostic or decision logic when relevant, and how the learner can verify understanding. Avoid repeating earlier explanations.
+Return exactly this JSON shape: {"explanation":"...","exercises":[{"question":"...","hint":"...","sampleAnswer":"..."}],"quiz":[{"question":"...","options":["الف","ب","ج","د"],"correctIndex":0,"explanation":"..."}],"summary":"..."}.
+Include at least one useful reasoning exercise with a teachable sample answer, and two meaningful quiz questions when appropriate. Each quiz must have exactly four plausible options and one correct answer. End with a concise summary and a bridge to the next lesson; if this is the final lesson, connect the course concepts.`
+  };
+  const earlier = previousParts.length
+    ? "<data>\nEarlier lesson sections already written. Continue from them without repeating them:\n" +
+      previousParts.map((value, index) => "Section " + (index + 1) + ":\n" + value.slice(0, 2400)).join("\n\n") +
+      "\n</data>"
+    : "<data>This is the first section of the lesson. No earlier sections have been written.</data>";
+  return [
+    {
+      role: "system",
+      content: `${BASE}
+Role: expert instructor and lesson author writing one part of a connected course lesson. Learner level: ${LEVEL_TEXT[c.level]}.
+Write in clear, natural Persian. Quality comes from accurate explanation, useful reasoning and lesson-specific examples—not from hitting a word or character quota.
+- Do not pad the text, repeat the same idea, or add generic introductions.
+- Explain what happens, how it happens and why it matters. Use concrete cause-and-effect reasoning.
+- Adapt depth to the learner level. Advanced means deeper reasoning and precise terminology, not unnecessarily long prose.
+- For technical topics, state assumptions and units, avoid inventing manufacturer specifications, and explain what evidence can and cannot prove.
+- For automotive, electrical and mechanical topics, explain safety boundaries. Never recommend bypassing safety/emissions controls or hazardous live experiments.
+- Keep this section focused on the exact lesson title. It is one part of a connected course lesson; preserve continuity with prior and upcoming lessons.
+- Return valid JSON only, with all required keys for this part. Do not wrap it in markdown.
+${partRules[part]}`
+    },
+    { role: "user", content: `${context}\n${earlier}\n<data>Write only Part ${part} of 3 for this lesson. Make this section add new information and flow naturally into the next section.</data>` }
+  ];
+}
+
 export function chatMessages(level: Level, ctx: { courseTitle: string; subject: string; goal: string; lessonTitle: string; lessonText: string }, turns: ChatTurn[]): ChatMsg[] {
   const hasCtx = ctx.courseTitle || ctx.lessonTitle || ctx.lessonText;
   const context = hasCtx

@@ -294,3 +294,67 @@ body {
   .app-main .btn { transition: transform .18s ease, filter .18s ease, background .18s ease; }
   .app-main .btn:active { transform: translateY(1px) scale(.99); }
 }
+
+
+/* Editorial image-led experience */
+.dashboard-hero {
+  background:
+    linear-gradient(90deg, rgba(13,18,49,.96) 0%, rgba(31,29,91,.88) 48%, rgba(35,30,89,.40) 100%),
+    url("https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=90") center 48%/cover,
+    linear-gradient(120deg,#151b42,#4931a0);
+  min-height: 19rem;
+  display: flex;
+  align-items: center;
+}
+.dashboard-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 36%;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, rgba(15,18,55,.16));
+}
+.feature-gallery { margin-block: .25rem .5rem; }
+.feature-tile {
+  position: relative;
+  display: block;
+  min-height: 10.5rem;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1.35rem;
+  border: 1px solid rgba(255,255,255,.25);
+  box-shadow: 0 12px 30px rgba(25,32,70,.12);
+  color: white;
+  text-decoration: none !important;
+  background: #22275a;
+}
+.feature-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform .5s ease;
+}
+.feature-tile:hover img { transform: scale(1.07); }
+.feature-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(9,13,34,.92), rgba(9,13,34,.05) 82%);
+}
+.feature-copy {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  display: grid;
+  gap: .2rem;
+  color: #fff;
+}
+.feature-copy strong { font-size: 1rem; font-weight: 900; }
+.feature-copy small { color: rgba(255,255,255,.82); font-size: .75rem; }
+.feature-tile:focus-visible { outline-color: #a5b4fc; outline-offset: 4px; }
+@media (max-width: 639px) {
+  .dashboard-hero { min-height: 21rem; background-position: 56% center; }
+  .feature-tile { min-height: 8.5rem; }
+}

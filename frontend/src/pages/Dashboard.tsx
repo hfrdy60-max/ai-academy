@@ -13,7 +13,7 @@ import type { Profile } from "../types/settings";
 
 function Stat({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return (
-    <section className="card" aria-label={title}>
+    <section className="card stat-card" aria-label={title}>
       <h2 className="flex items-center gap-2 text-sm font-bold text-slate-600 dark:text-slate-300">
         <Icon name={icon} className="h-4 w-4" />{title}
       </h2>
@@ -35,16 +35,27 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl bg-gradient-to-l from-indigo-700 to-violet-700 p-5 text-white md:p-8">
-        <h1 className="text-xl font-extrabold leading-snug md:text-3xl">{profile.displayName ? `سلام ${profile.displayName}، خوش آمدید` : "به آکادمی هوش مصنوعی خوش آمدید"}</h1>
-        <p className="mt-2 max-w-xl text-sm text-indigo-100 md:text-base">
-          هر موضوعی را بنویسید؛ دوره کامل با درس، تمرین و آزمون می‌سازیم و معلم هوشمند کنار شماست.
-        </p>
-        {courses !== null && list.length === 0 && (
-          <Link to="/create" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 font-bold text-indigo-700">
-            <Icon name="sparkles" className="h-4 w-4" />ساخت اولین دوره
-          </Link>
-        )}
+      <section className="dashboard-hero p-5 text-white md:p-8">
+        <div className="relative z-10 max-w-2xl">
+          <span className="hero-kicker"><Icon name="sparkles" className="h-3.5 w-3.5" /> فضای یادگیری هوشمند شما</span>
+          <h1 className="mt-4 text-2xl font-black leading-tight tracking-tight md:text-4xl">{profile.displayName ? `سلام ${profile.displayName}، آماده یادگیری هستی؟` : "ایده‌ات را به یک مهارت تبدیل کن"}</h1>
+          <p className="mt-3 max-w-xl text-sm leading-7 text-indigo-100 md:text-base">
+            موضوع را انتخاب کن؛ آکادمی برایت مسیر یادگیری، درس‌های مرحله‌ای، تمرین و آزمون می‌سازد.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            <Link to="/create" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-5 font-extrabold text-indigo-800 shadow-lg shadow-black/10 transition hover:-translate-y-0.5 hover:bg-indigo-50">
+              <Icon name="sparkles" className="h-4 w-4" />ساخت دوره جدید
+            </Link>
+            <Link to="/courses" className="inline-flex min-h-12 items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 font-bold text-white backdrop-blur transition hover:bg-white/15">
+              <Icon name="book" className="h-4 w-4" />کتابخانه دوره‌ها
+            </Link>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-indigo-100/85">
+            <span className="inline-flex items-center gap-1.5"><Icon name="book" className="h-3.5 w-3.5" /> آموزش مرحله‌ای</span>
+            <span className="inline-flex items-center gap-1.5"><Icon name="trophy" className="h-3.5 w-3.5" /> پیشرفت و امتیاز</span>
+            <span className="inline-flex items-center gap-1.5"><Icon name="chat" className="h-3.5 w-3.5" /> معلم هوشمند</span>
+          </div>
+        </div>
       </section>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">

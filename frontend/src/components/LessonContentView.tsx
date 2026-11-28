@@ -15,9 +15,9 @@ function InteractiveConceptMap({ objectives, examples, notes }: { objectives: st
   if (objectives.length === 0) return null;
   const detail = examples[active] ?? notes[active] ?? "این هدف را در متن آموزش دنبال کنید و پس از مطالعه، آن را با زبان خودتان توضیح دهید.";
   return (
-    <section className="concept-map space-y-3" aria-label="نقشه تعاملی مفاهیم درس">
+    <section className="concept-map space-y-3" aria-label="آموزش تعاملی این درس">
       <div>
-        <h2 className="text-lg font-extrabold">نقشه تعاملی مفاهیم</h2>
+        <h2 className="text-lg font-extrabold">آموزش تعاملی این درس</h2>
         <p className="muted mt-1 text-xs">هر مرحله را انتخاب کنید تا نکته و مثال مرتبط را ببینید.</p>
       </div>
       <div className="concept-map-track">
@@ -123,11 +123,11 @@ export default function LessonContentView({ content, lessonTitle, level }: { con
 
   return (
     <div className="space-y-6">
+      <InteractiveConceptMap objectives={content.objectives} examples={content.examples} notes={content.notes} />
       {content.intro && <section><H>مقدمه</H><Paragraphs text={content.intro} /></section>}
       {content.objectives.length > 0 && (
         <section><H>اهداف آموزشی</H><ul className="list-disc space-y-1 ps-6 leading-8">{content.objectives.map((o, i) => <li key={i}>{o}</li>)}</ul></section>
       )}
-      <InteractiveConceptMap objectives={content.objectives} examples={content.examples} notes={content.notes} />
       <section><H>آموزش</H><div className="space-y-3"><Paragraphs text={content.explanation} /></div></section>
       {content.examples.length > 0 && (
         <section><H>مثال‌های کاربردی</H><ol className="space-y-3">{content.examples.map((e, i) => <li key={i} className="rounded-xl bg-indigo-50 p-3 dark:bg-indigo-400/10"><Paragraphs text={e} /></li>)}</ol></section>

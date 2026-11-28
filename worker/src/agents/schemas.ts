@@ -108,16 +108,50 @@ export function lessonQualityIssues(raw: unknown, level: "beginner" | "intermedi
   return qualityIssuesForLesson(normalizeLesson(raw), level);
 }
 
-export function validateLesson(raw: unknown, level: "beginner" | "intermediate" | "advanced" = "beginner"): LessonContent {
+export function validateLesson(raw: unknown, _level: "beginner" | "intermediate" | "advanced" = "beginner"): LessonContent {
   if (!isObj(raw)) throw bad();
   const lesson = normalizeLesson(raw);
-  if (!lesson.explanation || lesson.objectives.length === 0) throw bad();
-  // Reject genuinely incomplete lessons, but avoid an overly high threshold
-  // that discards a useful response from a smaller or less consistent model.
-  if (qualityIssuesForLesson(lesson, level).length > 0) {
-    throw new HttpError(502, "ai_content_too_short");
-  }
+  // Do not reject a useful lesson for being shorter than a level-specific quota.
+  // Structural safety and a non-empty teaching section are the only hard floor.
+  if (!lesson.explanation.trim()) throw bad();
   return lesson;
+}
+
+export type LessonPartNumber = 1 | 2 | 3;
+
+export function validateLessonPart(raw: unknown, part: LessonPartNumber): Record<string, unknown> {
+  if (!isObj(raw)) throw bad();
+  if (!text(raw.explanation, 50000).trim()) throw bad();
+  if (part === 1 && (!text(raw.intro, 5000).trim() || list(raw.objectives, 8, 500).length === 0)) throw bad();
+  if (part === 2 && list(raw.examples, 6, 3500).length === 0) throw bad();
+  if (part === 3 && !text(raw.summary, 3000).trim()) throw bad();
+  return raw;
+}
+
+export function assembleLessonParts(
+  parts: unknown[],
+  level: "beginner" | "intermediate" | "advanced"
+): LessonContent {
+  if (!Array.isArray(parts) || parts.length !== 3) throw bad();
+  const first = validateLessonPart(parts[0], 1);
+  const second = validateLessonPart(parts[1], 2);
+  const third = validateLessonPart(parts[2], 3);
+  const explanations = [
+    ["بخش اول ـ مبانی و سازوکار", text(first.explanation, 50000)],
+    ["بخش دوم ـ کاربردها و مثال‌ها", text(second.explanation, 50000)],
+    ["بخش سوم ـ تحلیل و جمع‌بندی", text(third.explanation, 50000)]
+  ].filter(([, value]) => !!value);
+  const combined = {
+    intro: first.intro,
+    objectives: first.objectives,
+    explanation: explanations.map(([heading, value]) => `${heading}\n\n${value}`).join("\n\n"),
+    examples: second.examples,
+    notes: second.notes,
+    exercises: third.exercises,
+    quiz: third.quiz,
+    summary: third.summary
+  };
+  return validateLesson(combined, level);
 }
 
 export function validateCheck(raw: unknown): CheckResult {

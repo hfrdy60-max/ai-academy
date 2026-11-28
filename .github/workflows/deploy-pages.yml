@@ -37,6 +37,10 @@ jobs:
           fi
       - name: Type-check and build
         run: npm run build
+      - name: Add Daily Companion static app
+        run: |
+          mkdir -p dist/daily-companion
+          cp ../daily-companion/index.html ../daily-companion/style.css ../daily-companion/app.js ../daily-companion/manifest.webmanifest ../daily-companion/sw.js dist/daily-companion/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist

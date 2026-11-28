@@ -1,0 +1,33 @@
+const $=s=>document.querySelector(s);
+const STORE='daily-companion-v2';
+const defaults={apiUrl:'',nickname:'',tone:'warm',autoSpeak:true,saveHistory:true,memoryNote:'',mode:'companion'};
+let settings={...defaults,...readStore()};
+let history=settings.saveHistory?readHistory():[];
+let busy=false;
+function readStore(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch{return {}}}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(settings))}catch{}}
+function readHistory(){try{return JSON.parse(localStorage.getItem(STORE+':history')||'[]').slice(-30)}catch{return []}}
+function saveHistory(){if(!settings.saveHistory)return;try{localStorage.setItem(STORE+':history',JSON.stringify(history.slice(-30)))}catch{}}
+function add(text,who,save=true){const el=document.createElement('article');el.className='msg '+who;const b=document.createElement('div');b.className='bubble';b.textContent=text;const t=document.createElement('time');t.textContent='همین الان';el.append(b,t);$('#messages').append(el);$('#messages').scrollTop=$('#messages').scrollHeight;if(save){history.push({role:who==='user'?'user':'assistant',content:text});saveHistory()}return el}
+function renderHistory(){if(!history.length)return;$('#messages').innerHTML='';for(const m of history)add(m.content,m.role==='user'?'user':'assistant',false)}
+function speak(text){if(!('speechSynthesis'in window)){$('#voiceStatus').textContent='خواندن صوتی در این مرورگر پشتیبانی نمی‌شود';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='fa-IR';u.rate=.96;const voices=speechSynthesis.getVoices();const fa=voices.filter(v=>v.lang.toLowerCase().startsWith('fa'));if(fa[0])u.voice=fa[0];speechSynthesis.speak(u)}
+function localReply(text){if(/سلام|درود/.test(text))return 'سلام! چه خوب که اومدی 😊 امروز چه خبر؟';if(/خوب نیست|حالم بده|خسته|بی.?حوصله/.test(text))return 'متأسفم که امروز این‌طوری می‌گذره. دوست داری تعریف کنی چی شده؟ با حوصله گوش می‌دم.';if(/ماشین|خودرو|موتور|لیفان/.test(text))return 'چه موضوع جذابی! 🚗 دوست داری درباره کدوم بخش خودرو گپ بزنیم؟ موتور، برق و ECU یا عیب‌یابی؟';return 'این پاسخ فقط نمایشی است. برای فعال‌شدن گفت‌وگوی هوشمند، بک‌اند را مستقر کن و آدرس Worker را در تنظیمات وارد کن.'}
+function setBusy(v){busy=v;$('#sendBtn').disabled=v;$('#typing').hidden=!v}
+async function send(raw){const text=raw.trim();if(!text||busy)return;$('#messageInput').value='';add(text,'user');if(!settings.apiUrl){const reply=localReply(text);add(reply,'assistant');if(settings.autoSpeak)speak(reply);return}
+setBusy(true);try{const messages=history.slice(-12).map(m=>({role:m.role,content:m.content}));const res=await fetch(settings.apiUrl.replace(/\/$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Client-Id':getClientId()},body:JSON.stringify({messages,mode:settings.mode,tone:settings.tone,nickname:settings.nickname,memory:settings.memoryNote})});const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||('خطای سرور ('+res.status+')'));if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('پاسخ معتبری از سرور دریافت نشد.');add(data.reply,'assistant');if(settings.autoSpeak)speak(data.reply)}catch(err){const msg='ارتباط با دستیار برقرار نشد: '+err.message+'\nآدرس Worker و وضعیت استقرار را بررسی کن.';add(msg,'assistant',false)}finally{setBusy(false)}}
+function getClientId(){let id=localStorage.getItem('daily-companion-client');if(!id){id=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();localStorage.setItem('daily-companion-client',id)}return id}
+function panel(title,body){$('#panelTitle').textContent=title;$('#panelText').textContent=body;$('#panel').showModal()}
+function loadSettings(){for(const k of ['apiUrl','nickname','tone','memoryNote'])$('#'+k).value=settings[k]||'';$('#autoSpeak').checked=settings.autoSpeak;$('#saveHistory').checked=settings.saveHistory;document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('active',b.dataset.mode===settings.mode));$('#greeting').textContent=settings.nickname?'سلام '+settings.nickname+'! امروز چطوری؟':'سلام! امروز چطوری؟'}
+$('#settingsBtn').onclick=()=>{$('#settings').showModal();loadSettings()};
+$('#settings').addEventListener('close',()=>{if($('#settings').returnValue!=='save')return;settings={...settings,apiUrl:$('#apiUrl').value.trim(),nickname:$('#nickname').value.trim(),tone:$('#tone').value,autoSpeak:$('#autoSpeak').checked,saveHistory:$('#saveHistory').checked,memoryNote:$('#memoryNote').value.trim()};persist();if(!settings.saveHistory){localStorage.removeItem(STORE+':history');history=[]}else saveHistory();loadSettings()});
+$('#clearMemory').onclick=()=>{if(!confirm('همه گفتگوهای ذخیره‌شده و یادداشت حافظه این دستگاه پاک شوند؟'))return;history=[];settings.memoryNote='';$('#memoryNote').value='';localStorage.removeItem(STORE+':history');persist();$('#messages').innerHTML='';add('حافظه و تاریخچه محلی پاک شد. از اینجا دوباره شروع کنیم؟ 🌱','assistant',false)};
+document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>{settings.mode=b.dataset.mode;persist();loadSettings()});
+$('#sendBtn').onclick=()=>send($('#messageInput').value);$('#messageInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send(e.target.value)}});
+document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>send(b.textContent));
+$('#speakBtn').onclick=()=>{const last=[...$('#messages').querySelectorAll('.msg.assistant .bubble')].pop();if(last)speak(last.textContent)};
+$('#micBtn').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('#voiceStatus').textContent='گفتار به متن در این مرورگر در دسترس نیست';return}const r=new SR();r.lang='fa-IR';r.onresult=e=>{$('#messageInput').value=e.results[0][0].transcript};r.onerror=()=>$('#voiceStatus').textContent='ورودی صوتی در دسترس نیست';r.start();$('#voiceStatus').textContent='در حال شنیدن…'};
+$('#notesBtn').onclick=()=>panel('یادداشت‌ها','یادداشت‌های مستقل در مرحله بعد اضافه می‌شوند. فعلاً می‌توانی نکات مهم را در بخش «یادداشت حافظه» تنظیمات ذخیره کنی.');
+$('#reminderBtn').onclick=()=>panel('یادآوری‌ها','اعلان واقعی چندبار در روز هنوز فعال نشده است؛ برای کار مطمئن به سرویس اعلان و مجوز دستگاه نیاز داریم. این نسخه اعلان ساختگی ارسال نمی‌کند.');
+$('#chatTab').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+if(settings.saveHistory)renderHistory();loadSettings();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

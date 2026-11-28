@@ -390,3 +390,18 @@ body {
   font-weight: 800;
   text-shadow: 0 1px 5px rgba(0,0,0,.5);
 }
+
+.learning-path-hero {
+  position: relative; overflow: hidden; border-radius: 1.6rem; padding: 1.6rem;
+  color: white; background: radial-gradient(circle at 85% 15%,rgba(45,212,191,.22),transparent 14rem),linear-gradient(120deg,#171b43,#4335a1 70%,#6545bb);
+  box-shadow: 0 16px 38px rgba(48,43,130,.18);
+}
+.learning-roadmap { position: relative; display: grid; gap: 1rem; }
+.learning-roadmap::before { content:""; position:absolute; top:1.6rem; bottom:1.6rem; right:1.15rem; width:2px; background:linear-gradient(#6d63ed,#c4b5fd); }
+.roadmap-step { position:relative; display:flex; align-items:flex-start; gap:.85rem; }
+.roadmap-marker { z-index:1; flex:0 0 2.35rem; height:2.35rem; display:grid; place-items:center; border-radius:50%; border:2px solid #a5b4fc; background:#fff; color:#5146d8; font-weight:900; }
+.dark .roadmap-marker { background:#151b34; color:#c4bfff; }
+.roadmap-step.is-complete .roadmap-marker { background:#059669; color:white; border-color:#059669; }
+.roadmap-step.is-current .roadmap-marker { background:#6558f5; color:white; border-color:#6558f5; box-shadow:0 0 0 5px rgba(99,91,250,.13); }
+.roadmap-lesson { display:flex; align-items:center; gap:.65rem; min-height:2.6rem; border-radius:.75rem; padding:.45rem .6rem; font-size:.85rem; }
+.roadmap-lesson:hover { background:rgba(99,91,250,.07); }

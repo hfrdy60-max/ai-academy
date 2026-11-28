@@ -55,6 +55,22 @@ const upstream = http.createServer((req, res) => {
       if (mode === "duplicatePrevious") outline.chapters[2].lessons[0] = "عنوان تکراری از فصل قبلی";
       content = "```json\\n" + JSON.stringify(outline) + "\\n```";
     }
+    else if (mode === "shortValid" && sys.includes("PART 1")) content = JSON.stringify({
+      intro: "در این بخش مسئله را کوتاه و مستقیم معرفی می‌کنیم.",
+      objectives: ["شناخت سازوکار اصلی"],
+      explanation: "مبانی: این توضیح کوتاه، مفهوم اصلی و رابطه علت و معلولی را معرفی می‌کند."
+    });
+    else if (mode === "shortValid" && sys.includes("PART 2")) content = JSON.stringify({
+      explanation: "کاربرد: این بخش نشان می‌دهد مفهوم در یک مثال واقعی چگونه استفاده می‌شود.",
+      examples: ["مثال: یک نمونه مشخص برای سنجش فهم موضوع."],
+      notes: ["نکته: مقدارهای واقعی باید با مشخصات معتبر بررسی شوند."]
+    });
+    else if (mode === "shortValid" && sys.includes("PART 3")) content = JSON.stringify({
+      explanation: "تحلیل: در پایان محدودیت‌ها و روش بررسی نتیجه را مرور می‌کنیم.",
+      exercises: [{ question: "چرا باید نتیجه را بررسی کرد؟", hint: "به شواهد توجه کنید.", sampleAnswer: "برای اینکه فرضیه با داده مستقل تأیید شود." }],
+      quiz: [{ question: "کدام روش بهتر است؟", options: ["بررسی شواهد", "حدس قطعی", "نادیده گرفتن داده", "تعویض بی‌دلیل"], correctIndex: 0, explanation: "شواهد قابل بررسی نتیجه را پشتیبانی می‌کنند." }],
+      summary: "جمع‌بندی: نتیجه باید به شواهد و محدوده اعتبار آن متکی باشد."
+    });
     else if (sys.includes("lesson author")) content = JSON.stringify(LESSON);
     else if (sys.includes("examiner")) content = JSON.stringify({ verdict: "partial", feedback: "تا حدی درست است" });
     else content = "این پاسخ معلم است.";
@@ -138,6 +154,9 @@ reset(); r = await call("/api/ai/outline", { body: { course: { ...course, level:
 t("advanced outline is exactly 100 lessons", r.status === 200 && r.json.data.chapters.length === 20 && r.json.data.chapters.flatMap(ch => ch.lessons).length === 100);
 reset(); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
 t("advanced lesson passes the revised advanced quality threshold", r.status === 200 && r.json.data.explanation.length >= 1200 && r.json.data.quiz.length >= 2);
+reset("shortValid"); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
+t("short but structurally complete advanced lesson is accepted without a length quota", r.status === 200 && r.json.data.explanation.length < 1200 && r.json.data.examples.length === 1 && r.json.data.exercises.length === 1 && r.json.data.quiz.length === 1);
+t("three generated sections are stitched together in order", r.json.data.explanation.indexOf("بخش اول") < r.json.data.explanation.indexOf("بخش دوم") && r.json.data.explanation.indexOf("بخش دوم") < r.json.data.explanation.indexOf("بخش سوم"));
 reset("shortOnceThenValid"); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
 t("advanced lesson retries only the incomplete section and keeps each output bounded", r.status === 200 && calls === 4 && seen.length === 4 && seen.every(item => item.body.max_tokens <= 5200) && seen.some(item => item.body.max_tokens === 5040));
 reset(); r = await call("/api/ai/check", { body: { lessonTitle: "آشنایی", level: "beginner", question: "چرا؟", learnerAnswer: "چون" } });

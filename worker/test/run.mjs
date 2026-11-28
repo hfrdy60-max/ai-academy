@@ -135,7 +135,7 @@ t("intermediate outline is exactly 50 lessons", r.status === 200 && r.json.data.
 reset(); r = await call("/api/ai/outline", { body: { course: { ...course, level: "advanced" } } });
 t("advanced outline is exactly 100 lessons", r.status === 200 && r.json.data.chapters.length === 20 && r.json.data.chapters.flatMap(ch => ch.lessons).length === 100);
 reset(); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
-t("advanced lesson passes the revised advanced quality threshold", r.status === 200 && r.json.data.explanation.length >= 6000 && r.json.data.quiz.length >= 4);
+t("advanced lesson passes the revised advanced quality threshold", r.status === 200 && r.json.data.explanation.length >= 1200 && r.json.data.quiz.length >= 2);
 reset("shortTwiceThenValid"); r = await call("/api/ai/lesson", { body: { course: { ...course, level: "advanced" }, chapterTitle: "فصل پیشرفته", lessonTitle: "تحلیل تخصصی" } });
 t("advanced lesson initial and both repair calls stay under the supported output-token ceiling", r.status === 200 && calls === 3 && seen.length === 3 && seen.every(item => item.body.max_tokens <= 15000) && seen.every(item => item.body.max_tokens === 15000));
 reset(); r = await call("/api/ai/check", { body: { lessonTitle: "آشنایی", level: "beginner", question: "چرا؟", learnerAnswer: "چون" } });

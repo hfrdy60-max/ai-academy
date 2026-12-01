@@ -149,17 +149,20 @@ export function lessonPartMessages(
   const context = lessonMessages(c, chapterTitle, lessonTitle, instruction, progression)[1].content;
   const partRules: Record<LessonPartNumber, string> = {
     1: `PART 1 — FOUNDATIONS AND MECHANISM.
-Teach the exact topic from its starting point: define only the terms needed, explain the main mechanism and causal relationships, and establish the key mental model. Start directly with the lesson topic, not a generic introduction.
+Teach the exact topic: define essential terms, explain the physical/electrical/control mechanism and causal chain, and establish a precise mental model. Start with the actual technical question this lesson answers, not generic praise or a broad subject definition.
+Include relevant operating conditions, system boundaries, inputs/outputs and what changes when the mechanism works or fails. For automotive systems, explain interactions between mechanical components, sensors, ECU logic and actuators only where relevant.
 Return exactly this JSON shape: {"intro":"...","objectives":["..."],"explanation":"..."}.
-Include a useful introduction, 2-4 concrete learning objectives, and several connected teaching paragraphs. Use a simple analogy only when it genuinely clarifies the mechanism.`,
-    2: `PART 2 — APPLICATIONS AND WORKED EXAMPLES.
-Continue naturally from Part 1. Do not repeat its definitions or opening explanation. Move into practical consequences, how the concept is applied, relevant comparisons, and a worked example with reasoning. State assumptions and distinguish illustrative values from real specifications.
+Include a concise topic-specific intro, 2-4 measurable objectives and developed paragraphs. Do not use boilerplate openings shared with other lessons.`,
+    2: `PART 2 — APPLICATIONS, MEASUREMENTS AND WORKED CASES.
+Continue from Part 1 without repeating its definitions, mechanism explanation, opening or analogy. Move to a genuinely different layer: real operating behavior, measurement strategy, tool/data interpretation, comparison of methods and a worked case. Explain why each test is selected, what it measures, expected patterns and what its result cannot prove.
+For automotive diagnosis, use a plausible vehicle/engine context and separate complaint, DTC, evidence and hypothesis. Never infer a failed component from a DTC alone. Do not invent manufacturer-specific thresholds; mark illustrative values clearly.
 Return exactly this JSON shape: {"explanation":"...","examples":["..."],"notes":["..."]}.
-Include at least one substantial example tied to this lesson and useful notes. The explanation must add new teaching, not paraphrase Part 1.`,
-    3: `PART 3 — ANALYSIS, PRACTICE AND SYNTHESIS.
-Continue from Parts 1 and 2. Add the next layer: interpretation, common mistakes, limitations, diagnostic or decision logic when relevant, and how the learner can verify understanding. Avoid repeating earlier explanations.
+Include at least one detailed worked example with sequential reasoning and one useful technical note. Every paragraph must add information absent from Part 1.`,
+    3: `PART 3 — FAULT ANALYSIS, VERIFICATION AND SYNTHESIS.
+Continue from Parts 1 and 2. Do not re-explain the mechanism or retell the worked example. Add a new analytical layer: competing fault hypotheses, distinguishing evidence, common diagnostic traps, limitations, decision criteria, repair confirmation and transfer to a new case.
+For automotive cases, show how to avoid parts-swapping: identify the next discriminating test for each plausible cause, explain possible outcomes, and specify post-repair confirmation using relevant scan data, functional checks or road-test observations when applicable. Exact procedures depend on vehicle service information.
 Return exactly this JSON shape: {"explanation":"...","exercises":[{"question":"...","hint":"...","sampleAnswer":"..."}],"quiz":[{"question":"...","options":["الف","ب","ج","د"],"correctIndex":0,"explanation":"..."}],"summary":"..."}.
-Include at least one useful reasoning exercise with a teachable sample answer, and two meaningful quiz questions when appropriate. Each quiz must have exactly four plausible options and one correct answer. End with a concise summary and a bridge to the next lesson; if this is the final lesson, connect the course concepts.`
+Include at least one scenario-based reasoning exercise with a worked answer and two meaningful transfer/reasoning quiz questions, each with exactly four plausible options and one correct answer. Finish with a concise summary and a short «ارتباط با درس بعدی» bridge; if this is the final lesson, integrate course concepts.`
   };
   const earlier = previousParts.length
     ? "<data>\nEarlier lesson sections already written. Continue from them without repeating them:\n" +
@@ -179,6 +182,16 @@ Write in clear, natural Persian. Quality comes from accurate explanation, useful
 - For automotive, electrical and mechanical topics, explain safety boundaries. Never recommend bypassing safety/emissions controls or hazardous live experiments.
 - Keep this section focused on the exact lesson title. It is one part of a connected course lesson; preserve continuity with prior and upcoming lessons.
 - In Part 3, finish with a short bridge headed «ارتباط با درس بعدی», or explain how the ideas combine when this is the final lesson.
+- ANTI-REPETITION CONTRACT: Inspect every supplied earlier section. Do not reuse its definitions, opening sentences, analogies, examples, lists or conclusions. Do not restate an earlier point with synonyms. Each paragraph must add a new fact, mechanism, decision criterion, inference, limitation or practice task. If a point is prerequisite knowledge, refer to it in one short clause and move forward.
+- PART SEPARATION: Part 1 teaches the mechanism and causal chain. Part 2 teaches applications, measurements, worked cases and method selection. Part 3 teaches fault analysis, competing hypotheses, limitations, verification, exercises and synthesis. Do not make all three parts summaries of the same topic.
+- DEPTH TARGET: Aim for roughly 250–400 Persian words per part for beginner, 300–450 for intermediate, and 300–500 for advanced. Adjust only when the topic genuinely has narrower scope. Never meet length targets through repetition.
+- AUTOMOTIVE TECHNICAL ACCURACY: Distinguish symptom, diagnostic trouble code (DTC), suspected cause and confirmed failed component. A DTC reports a monitored condition, circuit or performance deviation; it does NOT by itself prove which part is defective. Never prescribe replacing a component from a code alone.
+- For automotive diagnosis, use: vehicle/engine context and operating conditions → customer complaint → DTC and freeze-frame/scan evidence → ranked plausible causes → tests that discriminate between causes → interpretation → repair decision → post-repair verification. State when manufacturer service information and wiring diagrams are required.
+- Never invent universal sensor names, pressure/vacuum values, pinouts, resistance values, actuator commands, test limits, torque specs or model-specific procedures. If values vary by engine/ECU, direct the learner to the correct service manual.
+- Use precise sensor names. Do not casually call a MAP, differential-pressure, exhaust-pressure or vacuum sensor a “negative pressure sensor”; name the actual component only when vehicle architecture is known.
+- EGR accuracy when relevant: EGR flow is calibration- and operating-condition-dependent. A stuck-open valve may contribute to rough idle, hesitation or stalling; insufficient flow or a stuck-closed valve may increase NOx and combustion temperature under relevant conditions. These are possible patterns, not universal symptoms. Fuel consumption increase, dark smoke, overheating or power loss are not unique EGR indicators and must not be presented as reliable standalone proof.
+- For an EGR insufficient-flow code such as P0401, do not jump directly to air-filter replacement or sensor replacement. Discuss architecture-dependent checks such as commanded versus actual EGR response, valve movement, restricted/coked passages, cooler restriction where fitted, vacuum supply and control solenoid on vacuum systems, differential-pressure/temperature/MAP feedback as applicable, wiring/connectors, intake/exhaust restrictions and engine operating conditions. Explain which test supports or weakens each hypothesis; do not assume every vehicle uses the same sensor arrangement.
+- Include at least one realistic worked case with enough context to reason through it. Mark hypothetical data as illustrative. Do not claim a repair is confirmed until the verification step succeeds.
 - Return valid JSON only, with all required keys for this part. Do not wrap it in markdown.
 ${partRules[part]}`
     },
